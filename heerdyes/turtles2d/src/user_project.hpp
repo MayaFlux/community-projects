@@ -97,5 +97,5 @@ void compose()
     }
 
     // press ESC to quit
-    on_key_pressed(window, IO::Keys::Escape, []() { exit(0); });
+    on_key_pressed(window, IO::Keys::Escape, []() { MayaFlux::Unblock(); });
 }
