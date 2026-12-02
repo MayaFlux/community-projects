@@ -1,6 +1,6 @@
 # turtles2d
 
-A MayaFlux multimedia DSP project.
+Bringing Turtles to MayaFlux.
 
 ## Building
 
