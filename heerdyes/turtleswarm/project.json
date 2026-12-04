@@ -1,0 +1,6 @@
+{
+  "name": "turtleswarm",
+  "themes": ["visual", "generative", "turtles", "flocking"],
+  "description": "turtle swarm chaos",
+  "min_mayaflux_version": "0.5.0"
+}
