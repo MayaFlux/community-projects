@@ -2,7 +2,7 @@
 #define WW 1600
 #define HH 900
 #define K 1.0 / (WW)
-#define THK 0.25
+#define THK 0.22
 
 // a dead simple two dimensional turtle
 class T2
