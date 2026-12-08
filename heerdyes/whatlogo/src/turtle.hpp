@@ -1,7 +1,7 @@
 // screen dimensions
 #define WW 1600
 #define HH 900
-#define K 1.0 / (WW/2.0)
+#define SCALE 1.0 / (WW/2.0)
 #define THK 0.257
 
 // a dead simple two dimensional turtle
@@ -86,8 +86,8 @@ public:
             // because we don't want to write stuff like fd 0.25 etc.
             // divide x by aspect ratio to prevent stretching on rectangular displays
             lines->add_line(
-                { .position = { K*x/ar, K*y, 0.0f }, .color = color, .thickness = thk },
-                { .position = { K*x2/ar, K*y2, 0.0f }, .color = color, .thickness = thk }
+                { .position = { SCALE*x/ar, SCALE*y, 0.0f }, .color = color, .thickness = thk },
+                { .position = { SCALE*x2/ar, SCALE*y2, 0.0f }, .color = color, .thickness = thk }
             );
         }
 
