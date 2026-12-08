@@ -28,6 +28,9 @@ void compose()
     on_key_pressed(w, IO::Keys::E, []() { f.cE(); f.mvhd(); });
     on_key_pressed(w, IO::Keys::F, []() { f.cF(); f.mvhd(); });
     on_key_pressed(w, IO::Keys::G, []() { f.cG(); f.mvhd(); });
+    on_key_pressed(w, IO::Keys::H, []() { f.cH(); f.mvhd(); });
+    on_key_pressed(w, IO::Keys::I, []() { f.cI(); f.mvhd(); });
+    on_key_pressed(w, IO::Keys::J, []() { f.cJ(); f.mvhd(); });
     on_key_pressed(w, IO::Keys::P, []() { f.cP(); f.mvhd(); });
     on_key_pressed(w, IO::Keys::Space, []() { f.cSP(); });
     on_key_pressed(w, IO::Keys::Enter, []() {

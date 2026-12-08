@@ -165,6 +165,46 @@ public:
         z->pop();
     }
 
+    void cH()
+    {
+        ln.push_back('H');
+        z->push();
+        z->fd(sz);
+        z->pu(); z->bk(sz*0.5); z->rt(90); z->pd();
+        z->fd(sz*0.5);
+        z->pu(); z->lt(90); z->fd(sz*0.5); z->pd();
+        z->bk(sz);
+        z->pop();
+    }
+
+    void cI()
+    {
+        ln.push_back('I');
+        z->push();
+        z->pu(); z->rt(90); z->fd(sz*0.25); z->lt(90); z->pd();
+        z->fd(sz);
+        z->pu(); z->lt(90); z->fd(sz*0.05); z->pd();
+        z->bk(sz*0.1);
+        z->pu(); z->fd(sz*0.05); z->lt(90); z->fd(sz); z->rt(90); z->fd(sz*0.05); z->pd();
+        z->bk(sz*0.1);
+        z->pop();
+    }
+
+    void cJ()
+    {
+        ln.push_back('J');
+        z->push();
+        z->pu(); z->fd(sz*0.2); z->pd();
+        z->bk(sz*0.2);
+        z->rt(90);
+        z->fd(sz*0.5);
+        z->lt(90);
+        z->fd(sz);
+        z->lt(90);
+        z->fd(sz*0.1);
+        z->pop();
+    }
+
     void cP()
     {
         ln.push_back('P');
