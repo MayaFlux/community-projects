@@ -81,6 +81,19 @@ public:
         z->pop();
     }
 
+    void lc()
+    {
+        z->fd(sz*0.45);
+        z->lt(45);
+        z->fd(sz*0.05);
+        z->lt(45);
+        z->fd(sz*0.42);
+        z->lt(45);
+        z->fd(sz*0.05);
+        z->lt(45);
+        z->fd(sz*0.45);
+    }
+
     void lC()
     {
         z->fd(sz);
@@ -502,6 +515,97 @@ public:
     {
         ln.push_back('5');
         z->push();
+        z->pu(); z->fd(sz*0.95); z->rt(90); z->fd(sz*0.45); z->lt(180); z->pd();
+        z->fd(sz*0.45);
+        z->lt(90);
+        z->fd(sz*0.4);
+        z->lt(90);
+        rc();
+        z->pop();
+    }
+
+    void c6()
+    {
+        ln.push_back('6');
+        z->push();
+        lC();
+        z->fd(sz*0.45);
+        z->lt(90);
+        z->fd(sz*0.5);
+        z->pop();
+    }
+
+    void c7()
+    {
+        ln.push_back('7');
+        z->push();
+        z->pu(); z->fd(sz); z->rt(90); z->pd();
+        z->fd(sz*0.5);
+        z->lt(63.5);
+        z->bk(sz*1.11);
+        z->pop();
+    }
+
+    void sqr(double g)
+    {
+        for(int i=0;i<4;i++)
+        {
+            z->fd(g);
+            z->lt(90);
+        }
+    }
+
+    void c8()
+    {
+        ln.push_back('8');
+        z->push();
+        z->pu(); z->rt(90); z->fd(sz*0.25); z->lt(90); z->fd(sz*0.5); z->rt(45); z->pd();
+        sqr(sz*0.36);
+        z->lt(180);
+        sqr(sz*0.36);
+        z->pop();
+    }
+
+    void c9()
+    {
+        ln.push_back('9');
+        z->push();
+        z->pu(); z->rt(90); z->fd(sz*0.5); z->lt(90); z->pd();
+        z->fd(sz);
+        z->lt(90);
+        lc();
+        z->pop();
+    }
+
+    void cSlash()
+    {
+        ln.push_back('/');
+        z->push();
+        z->rt(26.5);
+        z->fd(sz*1.11);
+        z->pop();
+    }
+
+    void cSemicolon()
+    {
+        ln.push_back(';');
+        z->push();
+        z->pu(); z->rt(90); z->fd(sz*0.25); z->lt(90); z->fd(sz*0.45); z->rt(90); z->pd();
+        sqr(sz*0.1);
+        z->lt(90);
+        z->pu(); z->bk(sz*0.4); z->rt(90); z->pd();
+        sqr(sz*0.1);
+        z->pu(); z->fd(sz*0.1); z->lt(30); z->pd();
+        z->bk(sz*0.27);
+        z->pop();
+    }
+
+    void cPeriod()
+    {
+        ln.push_back('.');
+        z->push();
+        z->pu(); z->rt(90); z->fd(sz*0.25); z->pd();
+        sqr(sz*0.1);
         z->pop();
     }
 
