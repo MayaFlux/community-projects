@@ -1,0 +1,6 @@
+{
+  "name": "lsystem_parametric",
+  "themes": ["audiovisual", "generative", "turtles", "L-systems", "grammar"],
+  "description": "audiovisual parametric L-systems with stack context",
+  "min_mayaflux_version": "1.0.0"
+}
