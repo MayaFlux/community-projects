@@ -187,7 +187,7 @@ void Mass::build(const std::shared_ptr<Core::Window>& window)
     m_volume->seed("velocity", Kinesis::VectorField { [](glm::vec3) { return glm::vec3(0.0F); } });
     m_volume->seed("pressure", Kinesis::SpatialField { [](glm::vec3) { return 0.0F; } });
 
-    m_blaze = std::make_shared<Buffers::InfluxProcessor>("temperature", "volume_influx_blob.comp");
+    m_blaze = std::make_shared<Buffers::InfluxProcessor>("temperature", "volume_influx_blob.comp.spv");
     m_blaze->set_radius(k_blaze_radius);
     m_blaze->set_rate(0.0F);
     m_blaze->set_time_step(k_dt);
