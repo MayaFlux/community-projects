@@ -10,6 +10,27 @@ Run it by including `src/Piece.hpp` and calling `TinglingTime::tingling_time()` 
 `user_project.hpp`. **It needs a pen tablet and a camera, and it will not start without a
 tablet.** Stereo output is recommended, because the voices travel between the two ears.
 
+In a Weave project, enable the tablet backend before the engine starts. You can do this in `settings()`:
+
+```cpp
+void settings()
+{
+    MayaFlux::Config::get_global_input_config().tablet.enabled = true;
+}
+```
+
+Or add the following to `mayaflux.json` in the project root:
+
+```json
+{
+  "input": {
+    "tablet": {
+      "enabled": true
+    }
+  }
+}
+```
+
 When it starts, a window opens and two pickers follow: first the camera (and its mode), then the
 pen.
 

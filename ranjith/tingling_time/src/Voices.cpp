@@ -7,7 +7,7 @@ namespace {
 
     void couple_chain(const std::shared_ptr<ModalNetwork>& net, size_t mode_count, double adjacent, double skip)
     {
-        net->set_coupling_enabled(true);
+        net->set({ .coupling_enabled = true });
         for (size_t i = 0; i + 1 < mode_count; ++i) {
             net->set_mode_coupling(i, i + 1, adjacent);
         }
@@ -163,7 +163,7 @@ void Bank::pitch(size_t body, double ratio)
 {
     for (auto& v : m_voices) {
         if (v.net && v.body == body) {
-            v.net->set_fundamental(std::max(200.0, v.root * ratio));
+            v.net->set({ .frequency = std::max(200.0, v.root * ratio) });
             return;
         }
     }
@@ -177,7 +177,7 @@ void Bank::turn(bool away, double seconds)
         }
         const bool first_pair = v.body % 2 == 0;
         const uint32_t target = (first_pair == away) ? 1U : 0U;
-        route_network(v.net, { target }, seconds);
+        route_network(v.net, std::vector<uint32_t> { target }, seconds);
         v.side = target;
     }
 }
@@ -229,7 +229,7 @@ void Bank::nudge_register(Voice& v)
     const double pull = (v.root - v.net->get_fundamental()) * 0.15;
     const double step = local_uniform(-6.0, 6.0);
     const double next = std::max(200.0, v.net->get_fundamental() + pull + step);
-    v.net->set_fundamental(next);
+    v.net->set({ .frequency = next });
 }
 
 void Bank::strike(double strength)
@@ -287,7 +287,7 @@ void Bank::burst_voice(double strength, double degrade)
     }
     const size_t pick = entered[static_cast<size_t>(local_uniform(0.0, static_cast<double>(entered.size())))];
     auto& v = m_voices[pick];
-    v.net->set_fundamental(std::max(200.0, v.root * degrade));
+    v.net->set({ .frequency = std::max(200.0, v.root * degrade) });
     v.net->excite(strength * degrade);
     struck(v, strength * degrade);
 
@@ -298,7 +298,7 @@ void Bank::burst_voice(double strength, double degrade)
         v.refractory->schedule(1.5, [this, pick]() {
             auto& target = m_voices[pick];
             if (target.net) {
-                target.net->set_fundamental(target.root);
+                target.net->set({ .frequency = target.root });
             }
         });
     }
@@ -363,9 +363,9 @@ void Bank::route_leg(size_t index)
     auto& v = m_voices[index];
     const uint32_t target = 1U - v.side;
     if (v.net) {
-        route_network(v.net, { target }, v.journey_seconds);
+        route_network(v.net, std::vector<uint32_t> { target }, v.journey_seconds);
     } else if (v.drone) {
-        route_node(v.drone, { target }, v.journey_seconds);
+        route_node(v.drone, std::vector<uint32_t> { target }, v.journey_seconds);
     }
     v.side = target;
 }

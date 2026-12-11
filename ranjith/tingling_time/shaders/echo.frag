@@ -1,4 +1,5 @@
 #version 460
+#extension GL_EXT_buffer_reference : require
 
 layout(location = 0) in vec2 fragTexCoord;
 layout(location = 0) out vec4 outColor;
@@ -10,13 +11,16 @@ layout(set = 1, binding = 0) readonly buffer LayerData {
     vec4 layerData[];
 };
 
-const uint MAX_LAYERS = 30u;
 const vec2 ASPECT = vec2(1.7778, 1.0);
 
+layout(buffer_reference, std430) readonly buffer LayerWeights {
+    float value[];
+};
+
 layout(push_constant) uniform PC {
+    LayerWeights weights;
     uint layer_count;
     uint mode;
-    float weights[MAX_LAYERS];
 } pc;
 
 float hash21(vec2 p)
@@ -51,10 +55,10 @@ void main()
 {
     vec3 col = texture(textureArray, vec3(fragTexCoord, 0.0)).rgb;
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
-    uint count = min(pc.layer_count, MAX_LAYERS);
+    uint count = pc.layer_count;
 
     for (uint i = 1u; i < count; ++i) {
-        float level = clamp(pc.weights[i], 0.0, 1.0);
+        float level = clamp(pc.weights.value[i], 0.0, 1.0);
         vec4 timing = layerData[2u * i + 1u];
         if (timing.w < 0.5 || level <= 0.002) {
             continue;
