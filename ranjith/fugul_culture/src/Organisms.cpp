@@ -381,7 +381,7 @@ namespace {
         const auto add = [&](const glm::vec3& local, const glm::vec3& colour, float thick) {
             Kakshya::LineVertex v;
             v.position = o.center + axes[0] * local.x + axes[1] * local.y + axes[2] * local.z;
-            v.color = glm::clamp(colour, glm::vec3(0.0F), glm::vec3(1.0F));
+            v.color = glm::vec4(glm::clamp(colour, glm::vec3(0.0F), glm::vec3(1.0F)), 1.0F);
             v.thickness = thick;
             out.push_back(v);
         };
