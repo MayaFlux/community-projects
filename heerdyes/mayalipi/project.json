@@ -1,0 +1,6 @@
+{
+  "name": "whatlogo",
+  "themes": ["visual", "generative", "turtles", "logo"],
+  "description": "diy logo in mayaflux",
+  "min_mayaflux_version": "1.0.0"
+}
