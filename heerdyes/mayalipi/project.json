@@ -1,0 +1,6 @@
+{
+  "name": "mayalipi",
+  "themes": ["visual", "generative", "curves"],
+  "description": "PathGeneratorNode curve exploration",
+  "min_mayaflux_version": "1.0.0"
+}
