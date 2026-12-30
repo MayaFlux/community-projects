@@ -1,44 +1,60 @@
-#pragma once
-
 // screen dimensions
-#define WW 1920
-#define HH 1080
+#define WW 1600
+#define HH 900
 #define SCALE 1.0 / (WW/2.0)
-#define THK 0.255
+#define THK 0.257
 
-// a dead simple two dimensional turtle
+// an almost dead simple two dimensional turtle
 class T2
 {
 public:
     double x,y,a;
     std::shared_ptr<LineSegmentsNode> lines;
+    std::shared_ptr<GeometryBuffer> buffer;
     glm::vec4 color;
     double thk;
     double ar; // aspect ratio
     bool pendown;
+    std::vector<glm::vec3> stak;
 
-    T2(std::shared_ptr<T2> srct)
+    void init(auto wnd)
     {
-        x=srct->x;
-        y=srct->y;
-        a=srct->a;
-        lines=srct->lines;
-        color=srct->color;
-        thk=srct->thk;
-        ar=srct->ar;
-        pendown=srct->pendown;
+        // mayaflux setup magic
+        lines=vega.LineSegmentsNode(4096) | Graphics;
+        buffer = vega.GeometryBuffer(lines) | Graphics;
+        buffer->setup_rendering({
+            .target_window = wnd,
+            .topology = Portal::Graphics::PrimitiveTopology::LINE_LIST
+        });
     }
 
-    T2() { initset(); }
+    void thickness(double tk) { thk=tk; }
 
-    void init(auto lns)
+    void setxya(glm::vec3 pos)
     {
-        lines=lns;
+        x=pos.x;
+        y=pos.y;
+        a=pos.z;
     }
 
-    void setr(float rr) { color.r = glm::clamp(rr/255.0, 0.0, 1.0); }
-    void setg(float gg) { color.g = glm::clamp(gg/255.0, 0.0, 1.0); }
-    void setb(float bb) { color.b = glm::clamp(bb/255.0, 0.0, 1.0); }
+    glm::vec3 getxya()
+    {
+        return {x,y,a};
+    }
+
+    void push()
+    {
+        stak.push_back({x,y,a});
+    }
+
+    void pop()
+    {
+        glm::vec3 old=stak[stak.size()-1];
+        stak.pop_back();
+        x=old.x;
+        y=old.y;
+        a=old.z;
+    }
 
     void initset()
     {
@@ -55,6 +71,12 @@ public:
     void reset()
     {
         lines->clear_segments();
+        stak.clear();
+        initset();
+    }
+
+    T2()
+    {
         initset();
     }
 

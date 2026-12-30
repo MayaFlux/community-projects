@@ -1,196 +1,185 @@
 #pragma once
 
 #include "MayaFlux/MayaFlux.hpp"
-#define WW 1600
-#define HH 900
-#define AR ((float)WW / (float)HH)
+#include "turtle.hpp"
+#include "fontext.hpp"
 
 void settings() {}
 
-class sy
-{
-public:
-    std::vector<std::shared_ptr<PathGeneratorNode>> paths;
-    glm::vec3 p;
-    glm::vec4 c;
-    std::string cmap;
-    bool pd;
-    float thk;
-    std::shared_ptr<Core::Window> window;
-    float jmp;
-
-    sy(auto w, std::string _cm)
-    {
-        window=w;
-        cmap=_cm;
-        c=glm::vec4(0.4,1.0,1.0,1.0);
-        pd=true;
-        thk=0.4f;
-        jmp=0.05;
-    }
-
-    void Arambha()
-    {
-        auto path = vega.PathGeneratorNode(Kinesis::InterpolationMode::BSPLINE, 32, 64) | Graphics;
-        path->add_control_point({ p, c, thk });
-
-        auto geom = vega.GeometryBuffer(path) | Graphics;
-        geom->setup_rendering({
-            .target_window = window,
-            .topology = Portal::Graphics::PrimitiveTopology::LINE_STRIP
-        });
-
-        paths.push_back(path);
-    }
-
-    void n(float r)
-    {
-        p = p + glm::vec3(0.0f, r, 0.0f);
-        if(pd) paths[paths.size()-1]->add_control_point({ p, c, thk });
-    }
-
-    void e(float r)
-    {
-        p = p + glm::vec3(r/AR, 0.0f, 0.0f);
-        if(pd) paths[paths.size()-1]->add_control_point({ p, c, thk });
-    }
-
-    void w(float r)
-    {
-        p = p + glm::vec3(-r/AR, 0.0f, 0.0f);
-        if(pd) paths[paths.size()-1]->add_control_point({ p, c, thk });
-    }
-
-    void s(float r)
-    {
-        p = p + glm::vec3(0.0f, -r, 0.0f);
-        if(pd) paths[paths.size()-1]->add_control_point({ p, c, thk });
-    }
-
-    void flo()
-    {
-        for(auto &c : cmap)
-        {
-            switch(c)
-            {
-                case 'n': n(jmp); break;
-                case 'e': e(jmp); break;
-                case 'w': w(jmp); break;
-                case 's': s(jmp); break;
-                case 'u': pd=false; break;
-                case 'd': pd=true; Arambha(); break;
-            }
-        }
-    }
-
-    void drawat(glm::vec3 loc)
-    {
-        pd=true;
-        p=loc;
-        Arambha();
-        flo();
-    }
-};
-
 // globals
 std::shared_ptr<Core::Window> window;
-std::vector<sy> syms;
+std::vector<std::shared_ptr<PathGeneratorNode>> nds;
+
+T2 z; // text display turtle
+FT f; // the turtletype "font"
+T2 l; // log turtle
+FT g; // log turtletype
 
 glm::vec3 p;
+glm::vec4 c(1.0,1.0,1.0,1.0);
 glm::vec3 cpos(-0.9f,0.84f,0.f);
 glm::vec3 rpos(-0.9f,0.84f,0.f);
+double mouseX, mouseY;
 
 float thk=0.4f;
-float ar=(float)WW / (float)HH;
 float icd=0.10;
 float ird=-0.18;
+float jmp=0.06;
 
-// a nonsense script for a nonsensical language
-void initsyms()
+int brushState=0; // 0 -> brush not stroking, 1 -> brush stroking
+
+void addpath()
 {
-    // n,s,e,w are north, south, east and west respectively
-    syms.push_back(sy(window, "eesweswwunedeeundss")); // A
-    syms.push_back(sy(window, "eswnnn"));
-    syms.push_back(sy(window, "eeswwss"));
-    syms.push_back(sy(window, "nennssw"));
-    syms.push_back(sy(window, "enwssee")); // E
-    syms.push_back(sy(window, "wenween"));
-    syms.push_back(sy(window, "eeswesww"));
-    syms.push_back(sy(window, "sweenes"));
-    syms.push_back(sy(window, "newse"));   // I
-    syms.push_back(sy(window, "nennssw"));
-    syms.push_back(sy(window, "enwssee"));
-    syms.push_back(sy(window, "sennnes"));
-    syms.push_back(sy(window, "newse"));   // M
-    syms.push_back(sy(window, "nennssw"));
-    syms.push_back(sy(window, "enwssee"));
-    syms.push_back(sy(window, "sennnes"));
-    syms.push_back(sy(window, "newse"));   // Q
-    syms.push_back(sy(window, "nennssw"));
-    syms.push_back(sy(window, "enwssee"));
-    syms.push_back(sy(window, "sennnes"));
-    syms.push_back(sy(window, "newse"));   // U
-    syms.push_back(sy(window, "nennssw"));
-    syms.push_back(sy(window, "enwssee"));
-    syms.push_back(sy(window, "sennnes"));
-    syms.push_back(sy(window, "newse"));   // Y
-    syms.push_back(sy(window, "nennssw"));
+    auto path = vega.PathGeneratorNode(Kinesis::InterpolationMode::CATMULL_ROM, 16, 64) | Graphics;
+    /* experiment with below InterpolationModes
+     *  LINEAR,
+     *  CATMULL_ROM,
+     *  CUBIC_HERMITE,
+     *  CUBIC_BEZIER,
+     *  QUADRATIC_BEZIER,
+     *  BSPLINE,
+     *  COSINE,
+     *  RADIAL_FAN_CUBIC,
+     */
+
+    auto geom = vega.GeometryBuffer(path) | Graphics;
+    geom->setup_rendering({
+        .target_window = window,
+        .topology = Portal::Graphics::PrimitiveTopology::LINE_STRIP
+    });
+    nds.push_back(path);
 }
 
-void mvhd()
+void tlog(std::string msg)
 {
-    cpos = cpos + glm::vec3(icd,0.0f,0.0f);
+    g.enter();
+    for(auto &c : msg)
+    {
+        g.feedc(c);
+    }
 }
 
-void crlf()
+void initlog()
 {
-    rpos = rpos + glm::vec3(0.0f,ird,0.0f);
-    cpos = rpos;
+    l.init(window); // log turtle
+    l.pu(); // move turtle to top left
+        l.lt(90); l.fd(1360); l.rt(90); l.fd(750);
+    l.pd();
+    g.init(&l,28.0); // turtle font init
+    g.thicken(0.28);
 }
+
+void initsh()
+{
+    z.init(window); // typewriter turtle
+    z.pu(); // move turtle to bottom left
+        z.lt(90); z.fd(1360); z.lt(90); z.fd(750); z.rt(180);
+    z.pd();
+    f.init(&z,64.0); // turtle font init
+}
+
+inline double r3(double v) { return std::round(v * 1000.0) / 1000.0; }
 
 void compose()
 {
     window = create_window({ .title = "mAyAlipi", .width = WW, .height = HH });
-    initsyms();
     window->show();
+    // addpath();
 
-    // draw your own symbol
-    // on_key_pressed(window, IO::Keys::Right, []() { e(jmp); });
-    // on_key_pressed(window, IO::Keys::Left,  []() { w(jmp); });
-    // on_key_pressed(window, IO::Keys::Down,  []() { s(jmp); });
-    // on_key_pressed(window, IO::Keys::Up,    []() { n(jmp); });
+    initsh();
+    initlog();
 
-    // lipi
-    on_key_pressed(window, IO::Keys::A,     []() { syms[0].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::B,     []() { syms[1].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::C,     []() { syms[2].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::D,     []() { syms[3].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::E,     []() { syms[4].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::F,     []() { syms[5].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::G,     []() { syms[6].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::H,     []() { syms[7].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::I,     []() { syms[8].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::J,     []() { syms[9].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::K,     []() { syms[10].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::L,     []() { syms[11].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::M,     []() { syms[12].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::N,     []() { syms[13].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::O,     []() { syms[14].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::P,     []() { syms[15].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::Q,     []() { syms[16].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::R,     []() { syms[17].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::S,     []() { syms[18].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::T,     []() { syms[19].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::U,     []() { syms[20].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::V,     []() { syms[21].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::W,     []() { syms[22].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::X,     []() { syms[23].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::Y,     []() { syms[24].drawat(cpos); mvhd(); });
-    on_key_pressed(window, IO::Keys::Z,     []() { syms[25].drawat(cpos); mvhd(); });
+    // typewriter sensors
+    // NOTE here follows some dumb code
+    on_key_pressed(window, IO::Keys::A, []() { f.cA(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::B, []() { f.cB(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::C, []() { f.cC(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::D, []() { f.cD(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::E, []() { f.cE(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::F, []() { f.cF(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::G, []() { f.cG(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::H, []() { f.cH(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::I, []() { f.cI(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::J, []() { f.cJ(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::K, []() { f.cK(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::L, []() { f.cL(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::M, []() { f.cM(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N, []() { f.cN(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::O, []() { f.cO(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::P, []() { f.cP(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Q, []() { f.cQ(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::R, []() { f.cR(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::S, []() { f.cS(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::T, []() { f.cT(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::U, []() { f.cU(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::V, []() { f.cV(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::W, []() { f.cW(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::X, []() { f.cX(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Y, []() { f.cY(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Z, []() { f.cZ(); f.mvhd(); });
 
-    //
-    on_key_pressed(window, IO::Keys::Enter, []() { crlf(); });
-    on_key_pressed(window, IO::Keys::Space, []() { mvhd(); });
+    on_key_pressed(window, IO::Keys::N0, []() { f.c0(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N1, []() { f.c1(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N2, []() { f.c2(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N3, []() { f.c3(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N4, []() { f.c4(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N5, []() { f.c5(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N6, []() { f.c6(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N7, []() { f.c7(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N8, []() { f.c8(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::N9, []() { f.c9(); f.mvhd(); });
+
+    on_key_pressed(window, IO::Keys::Slash,     []() { f.cSlash(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Semicolon, []() { f.cSemicolon(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Period,    []() { f.cPeriod(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Comma,     []() { f.cComma(); f.mvhd(); });
+    on_key_pressed(window, IO::Keys::Space,     []() { f.cSP(); });
+
+    on_key_pressed(window, IO::Keys::Enter, []() {
+        std::string cmd=f.enter();
+        std::cout<<cmd<<"\n";
+        if(cmd=="CLR")
+        {
+            brushState=0;
+            std::cout<<"erasing...\n";
+
+            for(auto &nd : nds)
+                nd->clear_path();
+            nds.clear();
+        }
+    });
+
+    // some helpful info
+    tlog("LCLK TO ADD POINT, RCLK TO END STROKE");
+
+    // L-clk
+    on_mouse_pressed(window, IO::MouseButtons::Left, [](double xx, double yy) {
+        if(brushState==0)
+        {
+            brushState=1; // brush is now stroking
+            addpath();
+        }
+
+        tlog(std::format("[{}] {}, {}", brushState, r3(mouseX), r3(mouseY)));
+        glm::vec3 pn(mouseX,mouseY,0.0);
+        nds[nds.size()-1]->add_control_point({ pn, c, thk });
+    });
+
+    // R-clk
+    on_mouse_pressed(window, IO::MouseButtons::Right, [](double xx, double yy) {
+        glm::vec3 pn(mouseX,mouseY,0.0);
+        nds[nds.size()-1]->add_control_point({ pn, c, thk });
+
+        brushState=0; // reset brush state
+        tlog(std::format("STROKE END {}, {}", r3(mouseX), r3(mouseY)));
+    });
+
+    on_mouse_move(window, [](double xx, double yy) {
+        // convert from raw co-ordinates to NDC
+        // and make mouse globally available
+        mouseX=(xx / WW) * 2 - 1;
+        mouseY=-((yy / HH) * 2 - 1);
+    });
 
     // ESC to quit
     on_key_pressed(window, IO::Keys::Escape, []() { MayaFlux::Unblock(); });
