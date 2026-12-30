@@ -21,9 +21,11 @@ layout(push_constant) uniform PC {
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec3 inColor;
 layout(location = 2) in float inSize;
+layout(location = 3) in vec2 inUV;
 
 layout(location = 0) out vec3 out_color;
 layout(location = 1) out vec3 out_position;
+layout(location = 2) out vec2 out_uv;
 
 const int BLOCK = 512;
 const float ASPECT = 1.7777778;
@@ -117,4 +119,5 @@ void main()
     gl_PointSize = inSize;
     out_color = inColor * (1.0 + 3.0 * abs(h));
     out_position = world_pos.xyz;
+    out_uv = inUV;
 }

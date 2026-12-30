@@ -20,6 +20,27 @@ The pace and intensity are affected by both the medium's changing state and the 
 
 Include `src/Piece.hpp` and call `Attrition::attrition()` from `user_project.hpp`.
 
+In a Weave project, enable the tablet backend before the engine starts. You can do this in `settings()`:
+
+```cpp
+void settings()
+{
+    MayaFlux::Config::get_global_input_config().tablet.enabled = true;
+}
+```
+
+Or add the following to `mayaflux.json` in the project root:
+
+```json
+{
+  "input": {
+    "tablet": {
+      "enabled": true
+    }
+  }
+}
+```
+
 **A connected pen tablet is required. The piece will not start without one.** Stereo output is recommended.
 
 ### Your own sounds

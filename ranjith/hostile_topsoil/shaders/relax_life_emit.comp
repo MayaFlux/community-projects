@@ -19,7 +19,7 @@ layout(push_constant) uniform PC {
 } pc;
 
 /**
- * @brief Emit one packed 60-byte Kakshya::Vertex per cell, as a stained specimen.
+ * @brief Emit one packed 72-byte Kakshya::Vertex per cell, as a stained specimen.
  *
  * Cell state is (height, age, trail, species). Each species has its own stain,
  * a vivid hue from a cosine palette. Live cells glow in their stain, white
@@ -71,7 +71,7 @@ void main() {
     vec2 centred = vec2(fx, fy) * 2.0 - 1.0;
     rgb *= smoothstep(1.55, 0.5, length(centred));
 
-    uint b = i * 15u;
+    uint b = i * 18u;
 
     vertices[b + 0u] = (fx * 2.0 - 1.0) * pc.extent;
     vertices[b + 1u] = (fy * 2.0 - 1.0) * pc.extent;
@@ -81,16 +81,20 @@ void main() {
     vertices[b + 4u] = rgb.g;
     vertices[b + 5u] = rgb.b;
 
-    vertices[b + 6u] = pc.point_size * (0.85 + 0.4 * s.x);
+    vertices[b + 6u] = 1.0;
 
-    vertices[b + 7u] = fx;
-    vertices[b + 8u] = fy;
+    vertices[b + 7u] = pc.point_size * (0.85 + 0.4 * s.x);
 
-    vertices[b + 9u] = n.x;
-    vertices[b + 10u] = n.y;
-    vertices[b + 11u] = n.z;
+    vertices[b + 8u] = fx;
+    vertices[b + 9u] = fy;
 
-    vertices[b + 12u] = 1.0;
-    vertices[b + 13u] = 0.0;
+    vertices[b + 10u] = n.x;
+    vertices[b + 11u] = n.y;
+    vertices[b + 12u] = n.z;
+
+    vertices[b + 13u] = 1.0;
     vertices[b + 14u] = 0.0;
+    vertices[b + 15u] = 0.0;
+    vertices[b + 16u] = 1.0;
+    vertices[b + 17u] = 0.0;
 }
