@@ -9,6 +9,7 @@ void settings() {}
 // globals
 std::shared_ptr<Core::Window> window;
 std::vector<std::shared_ptr<PathGeneratorNode>> nds;
+std::vector<std::shared_ptr<PathGeneratorNode>> xts;
 
 T2 z; // text display turtle
 FT f; // the turtletype "font"
@@ -17,20 +18,59 @@ FT g; // log turtletype
 
 glm::vec3 p;
 glm::vec4 c(1.0,1.0,1.0,1.0);
+glm::vec4 cx(0.3,1.0,1.0,1.0);
 glm::vec3 cpos(-0.9f,0.84f,0.f);
 glm::vec3 rpos(-0.9f,0.84f,0.f);
+double d=0.007;
 double mouseX, mouseY;
 
-float thk=0.4f;
+float thk=0.38f;
 float icd=0.10;
 float ird=-0.18;
 float jmp=0.06;
 
 int brushState=0; // 0 -> brush not stroking, 1 -> brush stroking
 
+void addskel(double xx, double yy)
+{
+    auto path = vega.PathGeneratorNode(Kinesis::InterpolationMode::LINEAR, 32, 64) | Graphics;
+    auto geom = vega.GeometryBuffer(path) | Graphics;
+    geom->setup_rendering({
+        .target_window = window,
+        .topology = Portal::Graphics::PrimitiveTopology::LINE_STRIP
+    });
+
+    // rhombus type highlight
+    glm::vec3 p1(xx+d,yy,0.0);
+    glm::vec3 p2(xx,yy+d,0.0);
+    glm::vec3 p3(xx-d,yy,0.0);
+    glm::vec3 p4(xx,yy-d,0.0);
+    double xt=0.24;
+    path->add_control_point({ p1, cx, xt });
+    path->add_control_point({ p2, cx, xt });
+    path->add_control_point({ p3, cx, xt });
+    path->add_control_point({ p4, cx, xt });
+    path->add_control_point({ p1, cx, xt });
+    xts.push_back(path);
+}
+
+void rmskel()
+{
+    for(auto &pt : xts)
+        pt->clear_path();
+    xts.clear();
+}
+
+void rmpath()
+{
+    for(auto &nd : nds)
+        nd->clear_path();
+    nds.clear();
+}
+
 void addpath()
 {
-    auto path = vega.PathGeneratorNode(Kinesis::InterpolationMode::CATMULL_ROM, 16, 64) | Graphics;
+    auto path = vega.PathGeneratorNode(Kinesis::InterpolationMode::COSINE, 16, 64) | Graphics;
     /* experiment with below InterpolationModes
      *  LINEAR,
      *  CATMULL_ROM,
@@ -84,7 +124,6 @@ void compose()
 {
     window = create_window({ .title = "mAyAlipi", .width = WW, .height = HH });
     window->show();
-    // addpath();
 
     initsh();
     initlog();
@@ -143,9 +182,8 @@ void compose()
             brushState=0;
             std::cout<<"erasing...\n";
 
-            for(auto &nd : nds)
-                nd->clear_path();
-            nds.clear();
+            rmpath();
+            rmskel();
         }
     });
 
@@ -161,6 +199,7 @@ void compose()
         }
 
         tlog(std::format("[{}] {}, {}", brushState, r3(mouseX), r3(mouseY)));
+        addskel(mouseX,mouseY);
         glm::vec3 pn(mouseX,mouseY,0.0);
         nds[nds.size()-1]->add_control_point({ pn, c, thk });
     });
@@ -172,6 +211,7 @@ void compose()
 
         brushState=0; // reset brush state
         tlog(std::format("STROKE END {}, {}", r3(mouseX), r3(mouseY)));
+        rmskel();
     });
 
     on_mouse_move(window, [](double xx, double yy) {
